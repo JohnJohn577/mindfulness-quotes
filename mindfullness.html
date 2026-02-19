@@ -5,36 +5,113 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Mindfulness Quotes</title>
   <style>
+    :root {
+      color-scheme: light;
+      --bg-start: #edf6f2;
+      --bg-end: #d7e8f2;
+      --card: rgba(255, 255, 255, 0.82);
+      --text: #1f2d2a;
+      --muted: #5f6d69;
+      --primary: #3f8f7a;
+      --primary-dark: #2f7362;
+      --border: rgba(255, 255, 255, 0.55);
+      --shadow: rgba(30, 56, 49, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: Georgia, serif;
-      background: #f5f7f4;
+      font-family: "Inter", "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+      background: linear-gradient(145deg, var(--bg-start), var(--bg-end));
+      color: var(--text);
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
       margin: 0;
-      padding: 20px;
+      padding: 24px;
     }
+
     .quote-box {
       width: 100%;
-      max-width: 700px;
-      padding: 40px;
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      max-width: 760px;
+      padding: 36px;
+      border-radius: 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 45px -18px var(--shadow);
+      backdrop-filter: blur(8px);
       text-align: center;
     }
-    .quote { font-size: 1.6rem; line-height: 1.6; }
-    .author { margin-top: 18px; font-size: 1rem; color: #555; }
-    button {
-      margin-top: 28px;
-      font-size: 1rem;
-      padding: 12px 18px;
-      border-radius: 10px;
-      border: 1px solid #ddd;
-      background: #fff;
-      cursor: pointer;
+
+    .title {
+      margin: 0 0 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
     }
+
+    .quote {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.4rem, 2.1vw, 2rem);
+      line-height: 1.6;
+      min-height: 4.8em;
+    }
+
+    .author {
+      margin-top: 16px;
+      font-size: 1.05rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .buttons {
+      margin-top: 28px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-size: 0.98rem;
+      font-weight: 600;
+      padding: 12px 18px;
+      min-width: 132px;
+      border-radius: 12px;
+      border: none;
+      background: #e6efec;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px -10px var(--shadow);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .next-btn {
+      background: linear-gradient(145deg, var(--primary), var(--primary-dark));
+      color: #fff;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
     .debug {
       margin-top: 18px;
       font-size: 0.95rem;
@@ -47,9 +124,13 @@
 </head>
 <body>
   <div class="quote-box">
-    <div class="quote" id="quoteText">Loading…</div>
-    <div class="author" id="quoteAuthor"></div>
-    <button id="newQuoteBtn" type="button">New quote</button>
+    <p class="title">Mindful moment</p>
+    <p class="quote" id="quoteText">Loading…</p>
+    <p class="author" id="quoteAuthor"></p>
+    <div class="buttons">
+      <button id="prevQuoteBtn" type="button" aria-label="Show previous quote">Previous quote</button>
+      <button class="next-btn" id="newQuoteBtn" type="button" aria-label="Show next quote">Next quote</button>
+    </div>
     <div class="debug" id="debugBox"></div>
   </div>
 
@@ -65,7 +146,8 @@
       try {
         const quoteTextEl = document.getElementById("quoteText");
         const quoteAuthorEl = document.getElementById("quoteAuthor");
-        const btn = document.getElementById("newQuoteBtn");
+        const nextBtn = document.getElementById("newQuoteBtn");
+        const prevBtn = document.getElementById("prevQuoteBtn");
 
         const quotes = [
           { text: "Be where you are; otherwise you will miss your life.", author: "Buddha" },
@@ -124,24 +206,45 @@
 
         // Non-repeating random picker
         let remaining = quotes.map((_, i) => i);
+        const history = [];
+        let historyCursor = -1;
 
-        function pickQuote() {
+        function pickQuoteIndex() {
           if (remaining.length === 0) remaining = quotes.map((_, i) => i);
           const r = Math.floor(Math.random() * remaining.length);
-          const idx = remaining.splice(r, 1)[0];
-          return quotes[idx];
+          return remaining.splice(r, 1)[0];
         }
 
-        function render(q) {
+        function render(index) {
+          const q = quotes[index];
           quoteTextEl.textContent = "“" + q.text + "”";
           quoteAuthorEl.textContent = q.author ? "— " + q.author : "";
+          prevBtn.disabled = historyCursor <= 0;
+        }
+
+        function goToNextQuote() {
+          if (historyCursor < history.length - 1) {
+            history.splice(historyCursor + 1);
+          }
+
+          const nextIndex = pickQuoteIndex();
+          history.push(nextIndex);
+          historyCursor = history.length - 1;
+          render(nextIndex);
+        }
+
+        function goToPreviousQuote() {
+          if (historyCursor <= 0) return;
+          historyCursor -= 1;
+          render(history[historyCursor]);
         }
 
         // Initial quote
-        render(pickQuote());
+        goToNextQuote();
 
-        // Button
-        btn.addEventListener("click", () => render(pickQuote()));
+        // Buttons
+        nextBtn.addEventListener("click", goToNextQuote);
+        prevBtn.addEventListener("click", goToPreviousQuote);
       } catch (err) {
         showError(err);
       }
