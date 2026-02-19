@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mindfulness Quotes</title>
+  <style>
+    body {
+      font-family: Georgia, serif;
+      background: #f5f7f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .quote-box {
+      width: 100%;
+      max-width: 700px;
+      padding: 40px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .quote { font-size: 1.6rem; line-height: 1.6; }
+    .author { margin-top: 18px; font-size: 1rem; color: #555; }
+    button {
+      margin-top: 28px;
+      font-size: 1rem;
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      background: #fff;
+      cursor: pointer;
+    }
+    .debug {
+      margin-top: 18px;
+      font-size: 0.95rem;
+      color: #b00020;
+      white-space: pre-wrap;
+      text-align: left;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="quote-box">
+    <div class="quote" id="quoteText">Loading…</div>
+    <div class="author" id="quoteAuthor"></div>
+    <button id="newQuoteBtn" type="button">New quote</button>
+    <div class="debug" id="debugBox"></div>
+  </div>
+
+  <script>
+    // If anything goes wrong, show it on the page.
+    function showError(err) {
+      const box = document.getElementById("debugBox");
+      box.style.display = "block";
+      box.textContent = "JavaScript error:\n" + (err && err.stack ? err.stack : String(err));
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        const quoteTextEl = document.getElementById("quoteText");
+        const quoteAuthorEl = document.getElementById("quoteAuthor");
+        const btn = document.getElementById("newQuoteBtn");
+
+        const quotes = [
+          { text: "Be where you are; otherwise you will miss your life.", author: "Buddha" },
+          { text: "The present moment is filled with joy and happiness.", author: "Thích Nhất Hạnh" },
+          { text: "Feelings come and go like clouds in a windy sky.", author: "Thích Nhất Hạnh" },
+          { text: "You can’t stop the waves, but you can learn to surf.", author: "Jon Kabat-Zinn" },
+          { text: "Peace comes from within. Do not seek it without.", author: "Buddha" },
+
+          { text: "Wherever you are, be there totally.", author: "Eckhart Tolle" },
+          { text: "Mindfulness isn’t difficult, we just need to remember to do it.", author: "Sharon Salzberg" },
+          { text: "The little things? The little moments? They aren’t little.", author: "Jon Kabat-Zinn" },
+          { text: "Let go or be dragged.", author: "Zen proverb" },
+          { text: "This too shall pass.", author: "Persian adage" },
+          { text: "Do not dwell in the past, do not dream of the future, concentrate the mind on the present moment.", author: "Buddha" },
+          { text: "Each morning we are born again. What we do today is what matters most.", author: "Buddha" },
+          { text: "Breathing in, I calm body and mind. Breathing out, I smile.", author: "Thích Nhất Hạnh" },
+          { text: "Smile, breathe, and go slowly.", author: "Thích Nhất Hạnh" },
+          { text: "When you realize nothing is lacking, the whole world belongs to you.", author: "Lao Tzu" },
+          { text: "Surrender to what is. Let go of what was. Have faith in what will be.", author: "Sonia Ricotti" },
+          { text: "Life is available only in the present moment.", author: "Thích Nhất Hạnh" },
+          { text: "The best way to capture moments is to pay attention.", author: "Jon Kabat-Zinn" },
+          { text: "Nothing is worth more than this day.", author: "Johann Wolfgang von Goethe" },
+          { text: "In today’s rush, we all think too much—seek too much—want too much—and forget about the joy of just being.", author: "Eckhart Tolle" },
+          { text: "Be happy in the moment, that’s enough. Each moment is all we need, not more.", author: "Mother Teresa" },
+          { text: "Between stimulus and response, there is a space. In that space is our power to choose.", author: "Viktor E. Frankl" },
+          { text: "Almost everything will work again if you unplug it for a few minutes… including you.", author: "Anne Lamott" },
+          { text: "The quieter you become, the more you can hear.", author: "Ram Dass" },
+          { text: "Your calm mind is the ultimate weapon against your challenges.", author: "Bryant McGill" },
+          { text: "Don’t believe everything you think.", author: "Unknown" },
+          { text: "The ability to observe without evaluating is the highest form of intelligence.", author: "J. Krishnamurti" },
+          { text: "You are not your thoughts.", author: "Unknown" },
+          { text: "Be patient. Everything is coming together.", author: "Unknown" },
+          { text: "When walking, walk. When eating, eat.", author: "Zen proverb" },
+          { text: "The present moment is the only time over which we have dominion.", author: "Thích Nhất Hạnh" },
+          { text: "Feelings are visitors. Let them come and go.", author: "Mooji" },
+          { text: "To understand everything is to forgive everything.", author: "Buddhist proverb" },
+          { text: "Tension is who you think you should be. Relaxation is who you are.", author: "Chinese proverb" },
+          { text: "Slow down to speed up.", author: "Unknown" },
+          { text: "Be kind to your mind.", author: "Unknown" },
+          { text: "Not every thought deserves your attention.", author: "Unknown" },
+          { text: "Peace is this moment without judgment.", author: "Dorothy Hunt" },
+          { text: "If you want to conquer the anxiety of life, live in the moment.", author: "Amit Ray" },
+          { text: "Let your breath be your anchor.", author: "Unknown" },
+          { text: "Be here now.", author: "Ram Dass" },
+          { text: "Awareness is the greatest agent for change.", author: "Eckhart Tolle" },
+          { text: "A calm mind brings inner strength and self-confidence.", author: "Dalai Lama" },
+          { text: "If you are irritated by every rub, how will your mirror be polished?", author: "Rumi" },
+          { text: "The wound is the place where the Light enters you.", author: "Rumi" },
+          { text: "What you seek is seeking you.", author: "Rumi" },
+          { text: "Don’t rush anything. When the time is right, it will happen.", author: "Unknown" },
+          { text: "Sometimes the most productive thing you can do is relax.", author: "Mark Black" },
+          { text: "You are allowed to be both a masterpiece and a work in progress.", author: "Sophia Bush" },
+          { text: "Inhale the future, exhale the past.", author: "Unknown" },
+          { text: "Nothing can bring you peace but yourself.", author: "Ralph Waldo Emerson" }
+        ];
+
+        // Non-repeating random picker
+        let remaining = quotes.map((_, i) => i);
+
+        function pickQuote() {
+          if (remaining.length === 0) remaining = quotes.map((_, i) => i);
+          const r = Math.floor(Math.random() * remaining.length);
+          const idx = remaining.splice(r, 1)[0];
+          return quotes[idx];
+        }
+
+        function render(q) {
+          quoteTextEl.textContent = "“" + q.text + "”";
+          quoteAuthorEl.textContent = q.author ? "— " + q.author : "";
+        }
+
+        // Initial quote
+        render(pickQuote());
+
+        // Button
+        btn.addEventListener("click", () => render(pickQuote()));
+      } catch (err) {
+        showError(err);
+      }
+    });
+  </script>
+</body>
+</html>
